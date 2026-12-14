@@ -1,8 +1,8 @@
 # CV
 
 [![Build CV](https://github.com/curbsidenigma/cv/actions/workflows/build.yml/badge.svg)](https://github.com/curbsidenigma/cv/actions/workflows/build.yml)
-[![Live PDF](https://img.shields.io/badge/CV-live%20PDF-blue)](https://curbsidenigma.github.io/cv/cv.en.pdf)
-[![PDF en español](https://img.shields.io/badge/CV-PDF%20en%20espa%C3%B1ol-blue)](https://curbsidenigma.github.io/cv/cv.es.pdf)
+[![Live PDF](https://img.shields.io/badge/CV-live%20PDF-blue)](https://curbsidenigma.com/cv/en.pdf)
+[![PDF en español](https://img.shields.io/badge/CV-PDF%20en%20espa%C3%B1ol-blue)](https://curbsidenigma.com/cv/es.pdf)
 [![Made with LaTeX](https://img.shields.io/badge/Made%20with-LaTeX-008080?logo=latex&logoColor=white)](https://www.latex-project.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
 
@@ -63,16 +63,25 @@ these checks do not guarantee its appearance or compatibility with every ATS.
 
 ## Published PDF
 
-On every push to `main`, CI builds and validates both PDFs, then deploys them to
-GitHub Pages. These links serve the latest successfully deployed PDFs:
+On every push to `main`, CI builds and validates both PDFs, deploys them to
+GitHub Pages, and then redeploys [curbsidenigma.com](https://curbsidenigma.com),
+which copies them from Pages. Share these links:
 
 ```
-https://curbsidenigma.github.io/cv/cv.en.pdf   # English (the site root redirects here)
-https://curbsidenigma.github.io/cv/cv.es.pdf   # Spanish
+https://curbsidenigma.com/cv/en.pdf   # English
+https://curbsidenigma.com/cv/es.pdf   # Spanish
 ```
 
-`cv.pdf` is also published as a copy of the English edition, so links shared
-before the Spanish edition existed keep working.
+GitHub Pages serves the same files at `https://curbsidenigma.github.io/cv/en.pdf`
+and `…/es.pdf` (the Pages root redirects to the English one). `cv.pdf` is also
+published there as a copy of the English edition, so links shared before the
+Spanish edition existed keep working.
+
+The redeploy uses the `PORTFOLIO_DEPLOY_TOKEN` secret: a fine-grained personal
+access token whose only repository is `curbsidenigma/curbsidenigma-portfolio`,
+with **Actions: Read and write** and nothing else. Without it the CV still
+deploys to Pages, CI shows a warning, and the site picks up the new PDFs on its
+next deploy. The token expires; when it does, renew it and update the secret.
 
 Enable it once under **Settings → Pages → Build and deployment → Source:
 GitHub Actions**. Pull requests still build the PDF (as a downloadable
