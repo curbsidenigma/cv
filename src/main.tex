@@ -1,6 +1,7 @@
 %==============================================================================
-%  cv.tex — main document
-%  Build:  latexmk -xelatex cv.tex   (or run `make`)
+%  src/main.tex — layout shared by every language edition
+%  Not compiled directly: cv.en.tex (English) and cv.es.tex (Spanish) define
+%  \cvlang and input this file. Text lives in src/<lang>/.
 %==============================================================================
 \documentclass[10pt,a4paper]{article}
 
@@ -13,21 +14,23 @@
   BoldFont=*-Bold
 ]
 \newfontfamily\displayfont{NunitoSans-ExtraBold.ttf}[Path=assets/fonts/,LetterSpace=-2]
+\usepackage{polyglossia}
 \usepackage[margin=1.4cm]{geometry}
 \usepackage{enumitem}
 \usepackage{titlesec}
 \usepackage{hyperref}
 \usepackage{xcolor}
 
-% --- Personal data (edit these) --------------------------------------------
+% --- Personal data, the same in every language (edit these) ---------------
 \newcommand{\myname}{Gerardo Domínguez Ramírez}
-\newcommand{\mytitle}{Digital Transformation, Data \& AI Consultant}
 \newcommand{\myemail}{gerardo.domra@gmail.com}
 \newcommand{\mygithub}{curbsidenigma}
 \newcommand{\mywebsite}{curbsidenigma.com}
 \newcommand{\mylinkedin}{gerardodominguezramirez}
 \newcommand{\myorcid}{0000-0003-4782-7008}
-\newcommand{\mylocation}{Mexico City, Mexico · Open to Remote}
+
+% --- Localized data: language, \mytitle, \mylocation, \mykeywords ----------
+\input{src/\cvlang/meta.tex}
 
 % --- Colours ---------------------------------------------------------------
 \definecolor{accent}{HTML}{202020}
@@ -40,9 +43,8 @@
   pdftitle={\myname{} — \mytitle},
   pdfauthor={\myname},
   pdfsubject={Curriculum Vitae},
-  pdfkeywords={Digital Transformation, Analytics, Process Improvement,
-    KPI Design, Business Applications, AI-Assisted Development, Microsoft Fabric,
-    Power BI, SQL, Python, Azure, Data Warehousing, Automation}
+  pdfkeywords={\mykeywords},
+  pdflang={\mypdflang}
 }
 
 % --- Section styling -------------------------------------------------------
@@ -61,6 +63,10 @@
   \noindent\textbf{#1} \hfill {\small\color{secondary}#3}\\
   {\color{secondary}#2 \hfill {\small #4}}\par\vspace{1pt}%
 }
+% \skillcat{Category}{Skills}
+\newcommand{\skillcat}[2]{\noindent\textbf{#1:} #2\par\vspace{2pt}}
+% \edu{Degree or certification}{Institution}{Dates}
+\newcommand{\edu}[3]{\noindent\textbf{#1} --- #2 \hfill {\small\color{secondary}#3}\par\vspace{2pt}}
 
 %==============================================================================
 \begin{document}
@@ -69,10 +75,10 @@
 
 \input{src/header.tex}
 
-\input{src/sections/summary.tex}
-\input{src/sections/experience.tex}
-\input{src/sections/skills.tex}
-\input{src/sections/projects.tex}
-\input{src/sections/education.tex}
+\input{src/\cvlang/summary.tex}
+\input{src/\cvlang/experience.tex}
+\input{src/\cvlang/skills.tex}
+\input{src/\cvlang/publications.tex}
+\input{src/\cvlang/education.tex}
 
 \end{document}
