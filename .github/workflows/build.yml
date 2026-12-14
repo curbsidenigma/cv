@@ -52,11 +52,14 @@ jobs:
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site
-          cp build/cv.en.pdf build/cv.es.pdf _site/
+          # Published names are short (en.pdf, es.pdf): curbsidenigma.com fetches
+          # them from here and serves them at /cv/en.pdf and /cv/es.pdf.
+          cp build/cv.en.pdf _site/en.pdf
+          cp build/cv.es.pdf _site/es.pdf
           # Keep the original cv.pdf URL working for links already shared.
           cp build/cv.en.pdf _site/cv.pdf
           # Root URL redirects to the English PDF.
-          printf '<!doctype html><meta http-equiv="refresh" content="0; url=cv.en.pdf">' > _site/index.html
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=en.pdf">' > _site/index.html
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
@@ -79,3 +82,23 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
+  # curbsidenigma.com copies the PDFs from GitHub Pages when it deploys, so
+  # redeploy it now that new PDFs are live. Needs PORTFOLIO_DEPLOY_TOKEN: a
+  # fine-grained token limited to curbsidenigma-portfolio, Actions: read and write.
+  update-site:
+    needs: deploy
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: Redeploy curbsidenigma.com
+        env:
+          GH_TOKEN: ${{ secrets.PORTFOLIO_DEPLOY_TOKEN }}
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::warning::PORTFOLIO_DEPLOY_TOKEN is not set; curbsidenigma.com will pick up the new PDFs on its next deploy."
+            exit 0
+          fi
+          gh workflow run azure-static-web-apps.yml \
+            --repo curbsidenigma/curbsidenigma-portfolio --ref main
