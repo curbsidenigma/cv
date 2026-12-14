@@ -27,7 +27,9 @@ jobs:
       - name: Compile LaTeX
         uses: xu-cheng/latex-action@e2f99d4b3685b0da93f97e1b86ad8fab81105098 # v3
         with:
-          root_file: cv.tex
+          root_file: |
+            cv.en.tex
+            cv.es.tex
           latexmk_use_xelatex: true
           docker_image: ghcr.io/xu-cheng/texlive-full@sha256:11383430b9a3e48c0b79339f34d8092f942f897d91ab3749d4899d06731fea7f
 
@@ -41,16 +43,20 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: cv
-          path: cv.pdf
+          path: |
+            build/cv.en.pdf
+            build/cv.es.pdf
           if-no-files-found: error
 
       - name: Assemble Pages site
         if: github.ref == 'refs/heads/main'
         run: |
           mkdir -p _site
-          cp cv.pdf _site/cv.pdf
-          # Root URL redirects to the PDF.
-          printf '<!doctype html><meta http-equiv="refresh" content="0; url=cv.pdf">' > _site/index.html
+          cp build/cv.en.pdf build/cv.es.pdf _site/
+          # Keep the original cv.pdf URL working for links already shared.
+          cp build/cv.en.pdf _site/cv.pdf
+          # Root URL redirects to the English PDF.
+          printf '<!doctype html><meta http-equiv="refresh" content="0; url=cv.en.pdf">' > _site/index.html
 
       - name: Upload Pages artifact
         if: github.ref == 'refs/heads/main'
