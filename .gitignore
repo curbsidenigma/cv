@@ -26,7 +26,7 @@
 # Local/private working files (LinkedIn export, career notes) — never publish
 temp/
 
-# Build output — keep the PDF out of git; CI publishes it to GitHub Pages.
-# Comment the next line if you DO want to commit the compiled CV.
-cv.pdf
+# Build output (PDFs and by-products, see .latexmkrc) — CI publishes the PDFs
+# to GitHub Pages, so they stay out of git.
+build/
 _site/

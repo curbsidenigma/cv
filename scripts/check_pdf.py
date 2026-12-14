@@ -1,4 +1,7 @@
-"""Validate the compiled one-page CV using Poppler and the LaTeX log."""
+"""Validate the compiled one-page CV editions using Poppler and the LaTeX logs.
+
+Usage: check_pdf.py [STEM ...]   e.g. check_pdf.py cv.en cv.es  (default: all editions)
+"""
 
 import os
 from pathlib import Path
@@ -8,7 +11,12 @@ import sys
 
 
 ROOT = Path(__file__).resolve().parent.parent
-SECTIONS = ("Summary", "Skills", "Experience", "Publications", "Education & Certifications")
+BUILD = "build"  # latexmk output directory, set in .latexmkrc
+# Each edition: the stem of its entry .tex file -> section headings it must show.
+EDITIONS = {
+    "cv.en": ("Summary", "Experience", "Skills", "Publications", "Education & Certifications"),
+    "cv.es": ("Perfil", "Experiencia", "Habilidades", "Publicaciones", "Formación y certificaciones"),
+}
 
 
 def run_tool(*args):
@@ -23,19 +31,20 @@ def run_tool(*args):
     ).stdout
 
 
-def check_pdf():
-    for name in ("cv.pdf", "cv.log"):
+def check_pdf(stem, sections):
+    pdf, log_name = f"{BUILD}/{stem}.pdf", f"{BUILD}/{stem}.log"
+    for name in (pdf, log_name):
         if not (ROOT / name).is_file() or (ROOT / name).stat().st_size == 0:
             raise ValueError(f"Missing or empty {name}; run make first.")
 
-    info = run_tool("pdfinfo", "-enc", "UTF-8", "cv.pdf")
+    info = run_tool("pdfinfo", "-enc", "UTF-8", pdf)
     metadata = dict(
         line.split(":", 1) for line in info.splitlines() if ":" in line
     )
     if metadata.get("Pages", "").strip() != "1":
         raise ValueError("The CV must fit on exactly one page.")
 
-    log = (ROOT / "cv.log").read_text(encoding="utf-8", errors="replace")
+    log = (ROOT / log_name).read_text(encoding="utf-8", errors="replace")
     problems = re.findall(
         r"^.*(?:Overfull \\[hv]box|Missing character:|LaTeX Error:).*$",
         log,
@@ -44,10 +53,10 @@ def check_pdf():
     if problems:
         raise ValueError("LaTeX layout or character errors:\n" + "\n".join(problems))
 
-    text = run_tool("pdftotext", "-enc", "UTF-8", "-layout", "cv.pdf", "-")
+    text = run_tool("pdftotext", "-enc", "UTF-8", "-layout", pdf, "-")
     if not text.strip() or "\ufffd" in text:
         raise ValueError("The PDF text is empty or contains replacement characters.")
-    for section in SECTIONS:
+    for section in sections:
         if not re.search(rf"^\s*{re.escape(section)}\s*$", text, re.MULTILINE):
             raise ValueError(f"Missing section in extracted text: {section}")
 
@@ -63,12 +72,26 @@ def check_pdf():
         raise ValueError("PDF title metadata must match the visible role.")
 
 
+def main(stems):
+    unknown = [stem for stem in stems if stem not in EDITIONS]
+    if unknown:
+        print(f"Unknown edition(s): {', '.join(unknown)}; expected {', '.join(EDITIONS)}",
+              file=sys.stderr)
+        return 2
+    failed = False
+    for stem in stems:
+        try:
+            check_pdf(stem, EDITIONS[stem])
+        except (OSError, ValueError, subprocess.CalledProcessError) as error:
+            failed = True
+            print(f"{BUILD}/{stem}.pdf: check failed: {error}", file=sys.stderr)
+            if isinstance(error, subprocess.CalledProcessError) and error.stderr:
+                print(error.stderr.strip(), file=sys.stderr)
+        else:
+            print(f"{BUILD}/{stem}.pdf: checks passed: one page, no overflow, readable text "
+                  "and matching metadata.")
+    return 1 if failed else 0
+
+
 if __name__ == "__main__":
-    try:
-        check_pdf()
-    except (OSError, ValueError, subprocess.CalledProcessError) as error:
-        print(f"PDF check failed: {error}", file=sys.stderr)
-        if isinstance(error, subprocess.CalledProcessError) and error.stderr:
-            print(error.stderr.strip(), file=sys.stderr)
-        sys.exit(1)
-    print("PDF checks passed: one page, no overflow, readable text and matching metadata.")
+    sys.exit(main(sys.argv[1:] or list(EDITIONS)))
