@@ -52,6 +52,9 @@ make watch-es   # rebuild the Spanish edition on save
 make clean      # remove the build/ folder
 ```
 
+`make` also saves `build/Gerardo-Dominguez-Ramirez-CV-EN.pdf` and `-ES.pdf`,
+copies named for attaching to an email.
+
 Or directly: `latexmk -xelatex cv.en.tex` / `latexmk -xelatex cv.es.tex`.
 To check a single edition: `python3 scripts/check_pdf.py cv.es`.
 
@@ -71,6 +74,9 @@ which copies them from Pages. Share these links:
 https://curbsidenigma.com/cv/en.pdf   # English
 https://curbsidenigma.com/cv/es.pdf   # Spanish
 ```
+
+The site serves them so that a download is saved as
+`Gerardo-Dominguez-Ramirez-CV-EN.pdf` (or `-ES.pdf`).
 
 GitHub Pages serves the same files at `https://curbsidenigma.github.io/cv/en.pdf`
 and `…/es.pdf` (the Pages root redirects to the English one). `cv.pdf` is also
